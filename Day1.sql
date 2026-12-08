@@ -127,4 +127,4 @@ GROUP BY Empl_Role;
 Select Empl_Role , COUNT(*) AS Total_Employees
 from TableEmployee
 GROUP BY Empl_Role
-Having count(*)>1 ; 
+Having count(*)>1 ;  
