@@ -16,6 +16,8 @@ values
 
 Insert into TableEmployee(Empl_ID,Empl_name,Empl_Dept_ID,Empl_Role,Empl_Sal)
 values(6,'Jack', NULL ,'Developer' , 70000)
+Insert into TableEmployee(Empl_ID,Empl_name,Empl_Dept_ID,Empl_Role,Empl_Sal)
+values(7,'Joe', 101 ,NULL , 70000)
 
 Select * from TableEmployee
 
@@ -28,6 +30,10 @@ values
 (103,'Testing'),
 (104,'Developer'),
 (106 , 'Support')
+
+Insert into TableDepartment(Depart_ID,Depart_Name)
+values
+(107,'Ram')
 
 Select * from TableDepartment
 
@@ -128,3 +134,113 @@ Select Empl_Role , COUNT(*) AS Total_Employees
 from TableEmployee
 GROUP BY Empl_Role
 Having count(*)>1 ;  
+-----------
+--SUBQUERIES
+Select MAX(Empl_Sal) as Second_Highest
+from TableEmployee
+where Empl_Sal<
+(
+    Select MAX(Empl_Sal)
+    from TableEmployee
+);
+
+--Inner query : Selects maximum sal from tablemployee which is 90000
+--outerquery : Max(sal) < 90000 is 70k
+
+--2. Identify employees without departments.
+Select Empl_name from TableEmployee
+where Empl_Dept_ID is Null
+
+--3.Subquery examples
+Select Empl_name , Empl_Role , Empl_Sal
+from TableEmployee
+Where
+Empl_dept_ID In
+(select Depart_ID from TableDepartment 
+where Depart_Name='Testing')
+
+Select * from TableEmployee
+where Empl_Sal>
+(
+Select avg(Empl_sal) as AvgSal
+from TableEmployee
+)
+
+--Inner query gives the avg salary from employee table
+--Outer query checks which emplsal is greater than avg
+
+--Subquery employee with less than avg salary
+Select * from TableEmployee
+Where Empl_Sal<
+(
+Select avg(Empl_Sal) as Average_Sal from TableEmployee
+)
+
+--Subquery calculates the average
+--Outerquery gives employee details less than avg
+
+--CTE
+With HighSal As
+(
+Select * from TableEmployee
+where Empl_Sal>60000
+)
+Select * from HighSal
+
+With AverageSal As
+(
+Select avg(Empl_Sal) as Average from TableEmployee
+)
+Select * from AverageSal
+
+With DepartmentCount As
+(
+Select Empl_Dept_ID ,count(Empl_ID) as EmployeeCount from TableEmployee
+Group By Empl_Dept_ID
+)
+Select * from DepartmentCount
+
+With HighEarnEmp As
+(
+Select Empl_name from TableEmployee
+where Empl_Sal> 
+(
+Select avg(Empl_Sal) as Average from TableEmployee
+)
+)
+Select * from HighEarnEmp
+
+--HighEmp is the temporary CTE table name
+-- We need employee name who is getting more than avg salary
+--Used subquery to get the average and then filter it with the condition
+-----
+--Case when
+
+Select Empl_name , Empl_Role , Empl_Sal ,
+case
+when Empl_Sal>80000 then 'High Salary'
+when Empl_Sal>60000 then 'Medium Salary'
+else
+'Low Salary'
+ END AS Salary_Category
+ from TableEmployee
+
+--Union and UnionAll
+--Union
+
+Select Empl_name from TableEmployee
+Union
+Select Depart_name from TableDepartment
+
+--UnionAll
+Select Empl_name from TableEmployee
+Union All
+Select Depart_name from TableDepartment
+
+--Handling NULL
+Select Empl_Name from TableEmployee
+where Empl_Dept_ID is NULL
+
+Select Empl_Name from TableEmployee
+where Empl_Dept_ID is Not NULL 
+
